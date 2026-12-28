@@ -73,6 +73,8 @@ const provincia=cp=>/^\d{5}$/.test(cp)?PROV[+cp.slice(0,2)-1]||'':'';
 const nper=(n,l='es')=>n===1?T[l].una:f(T[l].n,{n});
 const nacIso=p=>p.anio+'-'+p2(p.mes)+'-'+p2(p.dia);
 const nom=p=>[p.nombre,p.ap1,p.ap2].filter(Boolean).join(' ');
+/* "garcía de la torre" pasa a "García de la Torre". Si ya hay alguna mayúscula, no se toca. */
+const mayus=s=>s!==s.toLowerCase()?s:s.replace(/(^|[\s'’\-])(\p{L}+)/gu,(m,a,w,pos)=>pos>0&&/^(de|del|la|las|los|el|y|e|i|da|do|dos|du|des|van|von)$/.test(w)?m:a+w[0].toUpperCase()+w.slice(1));
 let errs={};
 function foco(){const b=app.querySelector('[aria-invalid=true]');if(b){b.focus({preventScroll:true});b.scrollIntoView({block:'center'})}}
 /* campos */
