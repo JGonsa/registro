@@ -7,7 +7,7 @@ const CONFIG = {
   contacto: 'fragope56@gmail.com',                 // correo de contacto para el aviso de privacidad
   casas: {                             // nombre: lo ve el huésped. ses: como sale en SES.HOSPEDAJES
     patio:   { nombre: 'Casita Patio Andaluz Rota', ses: 'Casita con Patio Andaluz', guia: 'https://jgonsa.github.io/guia-calvario/', entrada: '15:00', salida: '12:00' },
-    sevilla: { nombre: 'Apartamento Sevilla, Rota', ses: 'Apartamento Sevilla', guia: 'https://jgonsa.github.io/guia-apartamento/', entrada: '15:00', salida: '12:00' }
+    sevilla: { nombre: 'Apartamento Rota a 50m del mar', ses: 'Apartamento Sevilla', guia: 'https://jgonsa.github.io/guia-apartamento/', entrada: '15:00', salida: '12:00' }
   },
   maxPersonas: 10,                     // máximo 10, el límite está también en la base de datos
   diasBorrado: 7                       // solo es el texto, el plazo real está en supabase.sql
