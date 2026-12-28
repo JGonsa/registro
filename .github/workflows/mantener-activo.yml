@@ -1,0 +1,19 @@
+name: Mantener activo
+on:
+  schedule:
+    - cron: '37 6 * * *'
+  workflow_dispatch:
+permissions: {}
+jobs:
+  latido:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Consultar la base de datos
+        run: |
+          URL=$(grep -oP "supabaseUrl: '\K[^']+" config.js)
+          CLAVE=$(grep -oP "supabaseClave: '\K[^']+" config.js)
+          curl --fail --silent --show-error --retry 3 -X POST "$URL/rest/v1/rpc/latido" \
+            -H "apikey: $CLAVE" -H "Content-Type: application/json" -d '{}'
