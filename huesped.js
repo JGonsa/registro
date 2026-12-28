@@ -1,6 +1,6 @@
 'use strict';
 /* Página del huésped. El código de la estancia va detrás de # para que no viaje al servidor de la web. */
-const persona=(o={})=>({nombre:'',ap1:'',ap2:'',sexo:'',dia:'',mes:'',anio:'',nacion:'',tipo:'',num:'',sop:'',sindoc:false,misma:false,dir:'',dir2:'',cp:'',loc:'',pais:'',tel:'',mail:'',adulto:'',par:'',ok:false,...o});
+const persona=(o={})=>({nombre:'',ap1:'',ap2:'',sexo:'',dia:'',mes:'',anio:'',nacion:'',tipo:'',num:'',sop:'',sindoc:false,misma:false,dir:'',dir2:'',cp:'',prov:'',loc:'',pais:'',tel:'',mail:'',adulto:'',par:'',ok:false,...o});
 const CLAVE='ficha-'+location.hash.slice(1);
 const codigo=location.hash.slice(1);
 let e=null,guia='',ruta={v:'hcarga'},lang=['es','en','fr'].find(l=>(navigator.language||'').startsWith(l))||(navigator.language?'en':'es');
@@ -27,7 +27,7 @@ hper(){const i=ruta.i,t=T[lang],p=ruta.d,a=e.personas[0];
  ${nino&&p.sindoc?'':sel('tipo',t.tipo,p.tipo,['DNI','PAS','TIE'].map(k=>[k,t[k]]),t.elige)+campo('num',t.num,p.num,'autocomplete="off" autocapitalize="characters" spellcheck="false"')+(['DNI','TIE'].includes(p.tipo)?campo('sop',t.sop,p.sop,'autocomplete="off" autocapitalize="characters" spellcheck="false"',p.tipo==='DNI'?t.soph:''):'')}
  ${menor?`<h2>${t.menor}</h2>${sel('adulto',t.adulto,p.adulto,ad,t.elige)}${sel('par',t.par,p.par,['HIJO','NIETO','SOBR','HERM','TUT','OTRO'].map(k=>[k,t[k]]),t.elige)}`:''}
  <h2>${t.vive}</h2>${i?`<label class="check"><input type="checkbox" name="misma" ${p.misma?'checked':''}><span>${esc(f(t.misma,{x:a.nombre}))}</span></label>`:''}
- ${i&&p.misma?'':sel('pais',t.pais,p.pais,paises(lang),t.elige)+campo('dir',t.dir,p.dir,i?'':'autocomplete="address-line1"')+campo('dir2',t.dir2,p.dir2,i?'':'autocomplete="address-line2"',t.opc2)+campo('cp',t.cp,p.cp,(p.pais==='ES'?'inputmode="numeric" ':'')+(i?'':'autocomplete="postal-code"'),p.pais==='ES'?'':t.opc2)+campo('loc',p.pais==='ES'?t.muni:t.loc,p.loc,i?'':'autocomplete="address-level2"')}
+ ${i&&p.misma?'':sel('pais',t.pais,p.pais,paises(lang),t.elige)+(p.pais==='ES'?sel('prov',t.prov,p.prov,[...PROV].sort((x,y)=>x.localeCompare(y,'es')).map(x=>[x,x]),t.elige):'')+campo('loc',p.pais==='ES'?t.muni:t.loc,p.loc,i?'':'autocomplete="address-level2"')+campo('dir',t.dir,p.dir,i?'':'autocomplete="address-line1"')+campo('dir2',t.dir2,p.dir2,i?'':'autocomplete="address-line2"',t.opc2)+campo('cp',t.cp,p.cp,(p.pais==='ES'?'inputmode="numeric" ':'')+(i?'':'autocomplete="postal-code"'),p.pais==='ES'?'':t.opc2)}
  ${nino?'':`<h2>${t.cont}</h2>${campo('tel',t.tel,p.tel,'type="tel" '+(i?'':'autocomplete="tel"'),t.telh)}${campo('mail',t.mail,p.mail,'type="email" autocapitalize="off" '+(i?'':'autocomplete="email"'))}`}
  <button class="btn" style="margin-top:28px">${t.sig}</button><button type="button" class="btn sec" data-a="atras">${t.atras}</button></form>`},
 hcarga(){return `<p class="sub">${T[lang].carga}</p>`},
@@ -49,14 +49,14 @@ function validar(e,i,p){const t=T[lang],r={},ob=k=>{if(!p[k])r[k]=t.oblig};
   if(p.num&&(p.tipo==='DNI'||p.tipo==='TIE')&&!letraOk(p.tipo,p.num))r.num=t.edni;else if(p.num&&!/^[A-Z0-9]{5,20}$/.test(p.num))r.num=t.edoc;
   if(p.tipo==='DNI'||p.tipo==='TIE'){p.sop=(p.sop||'').toUpperCase().replace(/[\s.\-]/g,'');ob('sop');if(p.sop&&!(p.tipo==='DNI'?/^[A-Z]{3}\d{6}$/:/^[A-Z0-9]{6,12}$/).test(p.sop))r.sop=t.esop}else p.sop=''}
  if(menor){ob('adulto');ob('par')}else{p.adulto='';p.par=''}
- if(i===0)p.misma=false;if(!p.misma){['dir','loc','pais'].forEach(ob);if(p.pais==='ES'){ob('cp');if(p.cp&&!provincia(p.cp))r.cp=t.ecp}}else p.dir=p.dir2=p.cp=p.loc=p.pais=''
+ if(i===0)p.misma=false;if(!p.misma){['dir','loc','pais'].forEach(ob);if(p.pais!=='ES')p.prov='';else{ob('prov');ob('cp');if(p.cp&&!provincia(p.cp))r.cp=t.ecp}}else p.dir=p.dir2=p.cp=p.prov=p.loc=p.pais=''
  if(nino){p.tel=p.mail=''}else{ob('tel');ob('mail');if(p.tel&&!/^\+?\d{9,15}$/.test(p.tel.replace(/[\s().\-]/g,'')))r.tel=t.etel;if(p.mail&&!/^\S+@\S+\.\S{2,}$/.test(p.mail))r.mail=t.email}
  return r}
 function sigue(){
  e.personas.forEach(q=>{if(q.ok&&q.adulto!==''&&edad(nacIso(e.personas[q.adulto]),e.ent)<18){q.ok=false;q.adulto=''}});
  borrador.guarda();const k=e.personas.findIndex(q=>!q.ok);k<0?ir({v:'hrev'}):ir({v:'hper',i:k,d:{...e.personas[k]}})}
 /* lo que se manda: direcciones copiadas y parentesco con nombre, para que el panel no tenga que deducir nada */
-const paraEnviar=()=>e.personas.map(p=>{const m=p.misma?e.personas[0]:p;return{nombre:p.nombre,ap1:p.ap1,ap2:p.ap2,sexo:p.sexo,nac:nacIso(p),nacion:p.nacion,tipo:p.tipo,num:p.num,sop:p.sop,dir:m.dir,dir2:m.dir2,loc:m.loc,prov:m.pais==='ES'?provincia(m.cp):'',cp:m.cp,pais:m.pais,tel:p.tel,mail:p.mail,adulto:p.adulto===''?'':nom(e.personas[p.adulto]).slice(0,200),par:p.par}});
+const paraEnviar=()=>e.personas.map(p=>{const m=p.misma?e.personas[0]:p;return{nombre:p.nombre,ap1:p.ap1,ap2:p.ap2,sexo:p.sexo,nac:nacIso(p),nacion:p.nacion,tipo:p.tipo,num:p.num,sop:p.sop,dir:m.dir,dir2:m.dir2,loc:m.loc,prov:m.prov||'',cp:m.cp,pais:m.pais,tel:p.tel,mail:p.mail,adulto:p.adulto===''?'':nom(e.personas[p.adulto]).slice(0,200),par:p.par}});
 async function carga(){ir({v:'hcarga'});
  if(!/^[A-Za-z0-9]{22}$/.test(codigo))return ir({v:'hcerrado'});
  try{const r=await llamar('/rest/v1/rpc/ver_estancia',{cuerpo:{p_token:codigo}});
